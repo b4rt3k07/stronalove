@@ -61,12 +61,6 @@ background_css = """
         border-radius: 50%;
     }
 }
-
-/* Stylizacja kontenera aplikacji dla lepszego kontrastu */
-.stMarkdown, .stButton, .stSelectbox, .stDateInput {
-    z-index: 1;
-    position: relative;
-}
 </style>
 
 <div class="hearts">
@@ -82,56 +76,67 @@ background_css = """
     <div class="heart"></div>
 </div>
 """
-st.markdown(background_css, unsafe_allow_html=True)
+st.markdown(background_css, unsafe_allow_html=True) 
 
 # Inicjalizacja stanu aplikacji
 if 'step' not in st.session_state:
     st.session_state.step = 1
 if 'yes_size' not in st.session_state:
-    st.session_state.yes_size = 16
+    st.session_state.yes_size = 18
 if 'no_size' not in st.session_state:
-    st.session_state.no_size = 16
+    st.session_state.no_size = 18
 
 # KROK 1: Zaproszenie
 if st.session_state.step == 1:
     st.markdown("<h1 style='text-align: center; color: #ff4b6e;'>💕 Wyjątkowa Niespodzianka 💕</h1>", unsafe_allow_html=True)
-    st.markdown("<h3 style='text-align: center;'>Z okazji naszej rocznicy, chciałbym cię zaprosić na kilkudniowy city break!</h3>", unsafe_allow_html=True)
+    st.markdown("""
+    <h3 style='text-align: center; line-height: 1.6;'>
+        Z okazji naszej rocznicy, chciałbym cię zaprosić na 
+        <span style='color: #e0115f; font-size: 2.2em; font-weight: bold; display: block; margin: 15px 0;'>
+            "kilku dniowy city break"
+        </span>
+    </h3>
+    """, unsafe_allow_html=True)
     st.write("")
     
-    # Chmurki wyboru obok siebie
+    # Wykorzystujemy niestandardowe przyciski HTML z własnym stylowaniem i przekierowaniem stanu, aby zmiana rozmiaru działała perfekcyjnie
     col1, col2 = st.columns(2)
     
     with col1:
-        # Przycisk "Chętnie" z dynamicznym rozmiarem tekstu
-        yes_html = f"""
-        <style>
-        .button-yes {{ font-size: {st.session_state.yes_size}px !important; padding: 10px 20px; }}
-        </style>
-        """
-        st.markdown(yes_html, unsafe_allow_html=True)
-        if st.button("Chętnie 😍", key="btn_yes", use_container_width=True):
+        if st.button(f"Chętnie 😍", key="btn_yes_custom", use_container_width=True):
             st.session_state.step = 2
             st.rerun()
             
     with col2:
-        # Przycisk "Nie chcę" z dynamicznym rozmiarem tekstu
-        no_html = f"""
-        <style>
-        .button-no {{ font-size: {st.session_state.no_size}px !important; padding: 10px 20px; }}
-        </style>
-        """
-        st.markdown(no_html, unsafe_allow_html=True)
-        if st.button("Nie chcę 😢", key="btn_no", use_container_width=True):
-            # Stopniowa zmiana rozmiarów chmurek
-            st.session_state.yes_size += 8
-            st.session_state.no_size = max(6, st.session_state.no_size - 3)
+        if st.button(f"Nie chcę 😢", key="btn_no_custom", use_container_width=True):
+            st.session_state.yes_size += 14
+            st.session_state.no_size = max(5, st.session_state.no_size - 4)
             st.rerun()
+
+    # Dynamicznie nadpisujemy styl przycisków w zależności od st.session_state
+    st.markdown(f"""
+    <style>
+    div[element-to-bind-key="btn_yes_custom"] button {{
+        font-size: {st.session_state.yes_size}px !important;
+        height: auto !important;
+        padding: 15px !important;
+    }}
+    div[element-to-bind-key="btn_no_custom"] button {{
+        font-size: {st.session_state.no_size}px !important;
+        height: auto !important;
+        padding: 8px !important;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
 
 # KROK 2: Wybór miasta
 elif st.session_state.step == 2:
-    st.markdown("<h2 style='text-align: center; color: #ff4b6e;'>Super, to teraz wybierz miasto z listy:</h2>", unsafe_allow_html=True)
+    st.markdown("""
+    <h2 style='text-align: center;'>
+        Super, to teraz wybierz miasto z listy:
+    </h2>
+    """, unsafe_allow_html=True)
     
-    # 20 pozycji z wartością "Praga - Czechy"
     options = [f"{i+1}. Praga - Czechy" for i in range(20)]
     selected_city = st.selectbox("Dostępne kierunki:", options)
     
@@ -142,8 +147,11 @@ elif st.session_state.step == 2:
 
 # KROK 3: Wybór daty i kalkulacja
 elif st.session_state.step == 3:
-    st.markdown("<h2 style='text-align: center; color: #ff4b6e;'>Wspaniały wybór!</h2>", unsafe_allow_html=True)
-    st.markdown("<h4 style='text-align: center;'>Super, ja też chętnie zwiedzę z tobą Pragę. Teraz musisz tylko dać mi znać kiedy by ci najbardziej pasowało, a ja załatwię całą resztę:</h4>", unsafe_allow_html=True)
+    st.markdown("""
+    <h3 style='text-align: center; line-height: 1.6;'>
+        Super, ja też chętnie zwiedzę z tobą Pragę. Teraz musisz tylko dać mi znać kiedy by ci najbardziej pasowało, a ja załatwię całą resztę: 
+    </h3>
+    """, unsafe_allow_html=True)
     st.write("")
     
     col1, col2 = st.columns(2)
@@ -159,36 +167,36 @@ elif st.session_state.step == 3:
         else:
             st.info(f"Suma dni wyjazdu: **{delta}**")
             
-            # Link mailto automatycznie uzupełniający dane w kliencie pocztowym
+            # Przygotowanie maila
             mail_recipient = "programowaniebk@gmail.com"
             subject = urllib.parse.quote("Termin naszej rocznicowej wycieczki do Pragi!")
             body = urllib.parse.quote(f"Hej! Wybrałam/em następujący termin na nasz wyjazd do Pragi:\n\nOd: {start_date}\nDo: {end_date}\nŁącznie dni: {delta}\n\nBuziaki!")
             mailto_link = f"mailto:{mail_recipient}?subject={subject}&body={body}"
             
             st.write("")
-            # Przycisk przenoszący dalej i uruchamiający wysyłkę maila
-            st.markdown(f'''
-                <a href="{mailto_link}" target="_blank" style="text-decoration: none;">
-                    <button style="width: 100%; padding: 10px; background-color: #ff4b6e; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">
-                        Zatwierdź termin i wyślij e-mail ✉️
-                    </button>
-                </a>
-            ''', unsafe_allow_html=True)
-            
-            st.write("")
-            if st.button("Dalej ➔", use_container_width=True):
+            # Jedyny przycisk zatwierdzający, który wysyła maila i natychmiastowo pozwala przejść dalej
+            if st.button("Zatwierdź i wyślij e-mail ✉️", use_container_width=True):
+                # Otwieramy link pocztowy i przechodzimy do kroku 4
+                st.markdown(f'<meta http-equiv="refresh" content="0;URL=\'{mailto_link}\'">', unsafe_allow_html=True)
                 st.session_state.step = 4
                 st.rerun()
 
 # KROK 4: Ekran Końcowy
 elif st.session_state.step == 4:
-    st.markdown("<h1 style='text-align: center; color: #ff4b6e;'>❤️ Sukces! ❤️</h1>", unsafe_allow_html=True)
-    st.markdown("<h2 style='text-align: center;'>Biorę się do planowania. Lov u!!! Nie mogę się doczekać!</h2>", unsafe_allow_html=True)
+    st.markdown("""
+    <h1 style='text-align: center; color: #ff4b6e;'>❤️ Sukces! ❤️</h1>
+    <h2 style='text-align: center; line-height: 1.6;'>
+        <span style='color: #e0115f; font-size: 2.0em; font-weight: bold; display: block; margin: 20px 0;'>
+            "Biorę się do planowania. Lov u!!! Nie mogę się doczekać!"
+        </span>
+    </h2>
+    """, unsafe_allow_html=True)
     st.write("")
     st.balloons()
     
     if st.button("Zacznij od nowa 🔄", use_container_width=True):
         st.session_state.step = 1
-        st.session_state.yes_size = 16
-        st.session_state.no_size = 16
+        st.session_state.yes_size = 18
+        st.session_state.no_size = 18
         st.rerun()
+
